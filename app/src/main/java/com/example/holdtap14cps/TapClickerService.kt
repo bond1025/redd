@@ -168,15 +168,30 @@ class TapClickerService : AccessibilityService() {
         handler.removeCallbacks(tapRunnable)
     }
 
-    private fun performTap(x: Float, y: Float) {
+        private fun performTap(x: Float, y: Float) {
+        val safeX = x.coerceAtLeast(1f)
+        val safeY = y.coerceAtLeast(1f)
         val path = Path().apply {
-            moveTo(x, y)
+            moveTo(safeX, safeY)
         }
-        val stroke = GestureDescription.StrokeDescription(path, 0L, 10L)
+        val stroke = GestureDescription.StrokeDescription(path, 0L, 30L)
         val gesture = GestureDescription.Builder()
             .addStroke(stroke)
             .build()
 
-        dispatchGesture(gesture, null, null)
+        dispatchGesture(
+            gesture,
+            object : GestureResultCallback() {
+                override fun onCompleted(gestureDescription: GestureDescription?) {
+                    // 正常にタップが送信された場合
+                }
+
+                override fun onCancelled(gestureDescription: GestureDescription?) {
+                    // 端末や他ウィンドウにキャンセルされた場合
+                }
+            },
+            handler
+        )
     }
+
 }
